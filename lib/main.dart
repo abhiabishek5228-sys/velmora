@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:velmora_apk/providers/logic.dart';
+import 'package:velmora_apk/screens/admin/admindash.dart';
 import 'package:velmora_apk/screens/admin/adminlogin.dart';
 import 'firebase_options.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,7 @@ class MyApp extends StatelessWidget {
       create:(context) => AdminProvider(),
       child: MaterialApp(
        
-        home: Adminlogin(),debugShowCheckedModeBanner: false,
+        home: Admindash(),debugShowCheckedModeBanner: false,
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:velmora_apk/providers/logic.dart';
+import 'package:velmora_apk/screens/admin/admindash.dart';
 import 'package:velmora_apk/widgets/coustombutton.dart';
 import 'package:velmora_apk/widgets/reusable_textfieldwidget.dart';
 
@@ -13,22 +14,63 @@ class Adminlogin extends StatefulWidget {
 
 class _AdminloginState extends State<Adminlogin> {
   final formkey = GlobalKey<FormState>();
+
   final emailcontroller = TextEditingController();
   final passwordcontroller = TextEditingController();
-  bool eye = true;
-  void open() {
-    setState(() {
-      eye = !eye;
-    });
+
+  @override
+  void dispose() {
+    emailcontroller.dispose();
+    passwordcontroller.dispose();
+    super.dispose();
+  }
+
+  Future<void> login() async {
+    if (!formkey.currentState!.validate()) return;
+
+    final provider = context.read<AdminProvider>();
+
+    final result = await provider.loginAdmin(
+      emailAddress: emailcontroller.text.trim(),
+      password: passwordcontroller.text.trim(),
+    );
+
+    if (result == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Login Successful"),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      // Navigate Here
+      // Navigator.pushReplacement(...)
+      // abhi write the navigation logic code here to the dashboard
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => Admindash()),
+      );
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(result)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    print("it is reuilding");
+    final provider = context.watch<AdminProvider>();
+
     return Scaffold(
       backgroundColor: Colors.pink[50],
       appBar: AppBar(
-        actions: [Icon(Icons.help_outline_rounded)],
-        title: Text(
+        backgroundColor: Colors.pinkAccent,
+        centerTitle: true,
+        leading: const CircleAvatar(child: Icon(Icons.abc)),
+        actions: const [Icon(Icons.help_outline_rounded)],
+        title: const Text(
           "Velmora",
           style: TextStyle(
             color: Colors.white,
@@ -36,9 +78,6 @@ class _AdminloginState extends State<Adminlogin> {
             fontSize: 25,
           ),
         ),
-        backgroundColor: Colors.pinkAccent,
-        centerTitle: true,
-        leading: CircleAvatar(child: Icon(Icons.abc)),
       ),
       body: Form(
         key: formkey,
@@ -49,8 +88,9 @@ class _AdminloginState extends State<Adminlogin> {
               MyWidget(
                 controller: emailcontroller,
                 obscureText: false,
-                labeltext: "email",
-                prefixicon: Icon(Icons.mail),
+                labeltext: "Email",
+                prefixicon: const Icon(Icons.mail),
+
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return "Email is required";
@@ -61,67 +101,55 @@ class _AdminloginState extends State<Adminlogin> {
                   );
 
                   if (!emailRegex.hasMatch(value.trim())) {
-                    return "Enter a valid email address";
+                    return "Enter a valid email";
                   }
 
                   return null;
                 },
               ),
-              SizedBox(height: 20),
+
+              const SizedBox(height: 20),
+
               MyWidget(
                 controller: passwordcontroller,
-                obscureText: !eye,
-                labeltext: "password",
-                prefixicon: Icon(Icons.lock),
+                obscureText: context.read<AdminProvider>().eye,
+                labeltext: "Password",
+
+                prefixicon: const Icon(Icons.lock),
+
                 suffixIcon: IconButton(
                   onPressed: () {
-                    open();
+                    context.read<AdminProvider>().open();
                   },
-                  icon: eye
-                      ? Icon(Icons.remove_red_eye_outlined)
-                      : Icon(Icons.remove_red_eye_sharp),
+                  icon: Icon(Icons.abc_outlined),
                 ),
+
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return "Password is required";
                   }
 
                   if (value.length < 8) {
-                    return "Password must be at least 8 characters";
+                    return "Minimum 8 characters";
                   }
 
                   if (!RegExp(r'[A-Z]').hasMatch(value)) {
-                    return "Add at least one uppercase letter";
+                    return "Add one uppercase letter";
                   }
 
                   if (!RegExp(r'[0-9]').hasMatch(value)) {
-                    return "Add at least one number";
+                    return "Add one number";
                   }
 
                   return null;
                 },
               ),
-              SizedBox(height: 20),
-              // ?
-              context.watch<AdminProvider>().isLoading
+
+              const SizedBox(height: 25),
+
+              provider.isLoading
                   ? const CircularProgressIndicator()
-                  : Coustombutton(
-                      text: "Login",
-                      onPressed: () {
-                        if (formkey.currentState!.validate()) {
-                          context.read<AdminProvider>().loginAdmin(
-                            emailAddress: emailcontroller.text.trim(),
-                            password: passwordcontroller.text.trim(),
-                            context: context,
-                          );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text("The Login credintial is seccuss"),
-                            ),
-                          );
-                        }
-                      },
-                    ),
+                  : Coustombutton(text: "Login", onPressed: login),
             ],
           ),
         ),

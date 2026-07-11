@@ -1,42 +1,79 @@
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class AdminProvider extends ChangeNotifier {
   bool isLoading = false;
-
-  void setLoading(bool value) {
+  bool eye = true;
+  void _setLoading(bool value) {
     isLoading = value;
-
     notifyListeners();
   }
 
-  Future<void> loginAdmin({
+  Future<String?> loginAdmin({
     required String emailAddress,
-
     required String password,
-
-    required BuildContext context,
   }) async {
     try {
-      setLoading(true);
+      _setLoading(true);
 
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailAddress,
-
         password: password,
       );
+
+      return null; // Login Successful
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'user-not-found') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No user found for that email.')),
-        );
-      } else if (e.code == 'wrong-password') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Wrong password provided.')),
-        );
-      }
+      return e.message.toString(); // login failed
+    } catch (e) {
+      return e.toString(); // any other failed reason
     } finally {
-      setLoading(false);
+      _setLoading(false);
     }
   }
+
+  // abhi eye logic eviday type chaytho
+
+  void open() {
+    eye = !eye;
+    
+    notifyListeners();
+  }
+
+
+List userslist = [
+    {
+      "Name": "Alan Thomas",
+      "uid": "1001",
+      "register date": "01/02/2026",
+      "Email": "alan34@gmail.com",
+      "phone": "1236549875",
+      "address": "####(H)#### po #### ",
+      "pin": "231456",
+    },
+
+    {
+      "Name": "Arjun",
+      "uid": "1002",
+      "register date": "07/02/2026",
+      "Email": "arjun15@gmail.com",
+      "Phone": "12345678910",
+      "address": "####(H)#### po #### ",
+      "pin": "581643",
+    },
+
+    {
+      "Name": "Gokul",
+      "uid": "1003",
+      "register date": "01/12/2026",
+      "Phone": "7894561238",
+      "Email": "gokul78@gmail.com",
+      "address": "####(H)#### po #### ",
+      "pin": "451286",
+    },
+  ];
+
+  
 }
+
+
