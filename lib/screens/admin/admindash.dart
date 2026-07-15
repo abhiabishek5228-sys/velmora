@@ -114,75 +114,71 @@ class _AdmindashState extends State<Admindash> {
         child: SafeArea(
           child: ListView(
             children: [
-              Column(
-                children: [
-                  InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => Totalusers()),
-                      );
-                    },
-                    child: Card(
-                      color: Colors.purple[400],
-                      child: Coustomtile(
-                        leading: Icons.person,
-                        tittle: "Total Users",
-                        sub: "Total users and there details",
-                        arrow: null,
-                      ),
-                    ),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => Totalusers()),
+                  );
+                },
+                child: Card(
+                  color: Colors.purple[400],
+                  child: Coustomtile(
+                    leading: Icons.person,
+                    tittle: "Total Users",
+                    sub: "Total users and there details",
+                    arrow: null,
                   ),
-                  SizedBox(height: 15),
-                  InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => Totalusers()),
-                      );
-                    },
-                    child: Card(
-                      color: Colors.purple[400],
-                      child: Coustomtile(
-                        leading: Icons.shopping_cart,
-                        tittle: "Total Orders",
-                        sub: "Total Oredrs and Details",
-                        arrow: null,
-                      ),
-                    ),
+                ),
+              ),
+              SizedBox(height: 15),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => Totalusers()),
+                  );
+                },
+                child: Card(
+                  color: Colors.purple[400],
+                  child: Coustomtile(
+                    leading: Icons.shopping_cart,
+                    tittle: "Total Orders",
+                    sub: "Total Oredrs and Details",
+                    arrow: null,
                   ),
-                  SizedBox(height: 15),
-                  Card(
-                    color: Colors.purple[400],
-                    child: Coustomtile(
-                      leading: Icons.production_quantity_limits,
-                      tittle: "Total Products",
-                      sub: "Total Products and Stocks Details",
-                      arrow: null,
-                    ),
-                  ),
-                  SizedBox(height: 15),
-                  Card(
-                    color: Colors.purple[400],
-                    child: Coustomtile(
-                      leading: Icons.contact_mail,
-                      tittle: "Complaints and Informations",
-                      sub:
-                          "Total Complaints and Informations from the users and Shops",
-                      arrow: null,
-                    ),
-                  ),
-                  SizedBox(height: 15),
-                  Card(
-                    color: Colors.purple[400],
-                    child: Coustomtile(
-                      leading: Icons.attach_money,
-                      tittle: "Total Revenue",
-                      sub: "Total Revenue from Users and Shops",
-                      arrow: null,
-                    ),
-                  ),
-                ],
+                ),
+              ),
+              SizedBox(height: 15),
+              Card(
+                color: Colors.purple[400],
+                child: Coustomtile(
+                  leading: Icons.production_quantity_limits,
+                  tittle: "Total Products",
+                  sub: "Total Products and Stocks Details",
+                  arrow: null,
+                ),
+              ),
+              SizedBox(height: 15),
+              Card(
+                color: Colors.purple[400],
+                child: Coustomtile(
+                  leading: Icons.contact_mail,
+                  tittle: "Complaints and Informations",
+                  sub:
+                      "Total Complaints and Informations from the users and Shops",
+                  arrow: null,
+                ),
+              ),
+              SizedBox(height: 15),
+              Card(
+                color: Colors.purple[400],
+                child: Coustomtile(
+                  leading: Icons.attach_money,
+                  tittle: "Total Revenue",
+                  sub: "Total Revenue from Users and Shops",
+                  arrow: null,
+                ),
               ),
             ],
           ),
