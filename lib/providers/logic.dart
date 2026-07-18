@@ -1,7 +1,7 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
+//admin logic
 class AdminProvider extends ChangeNotifier {
   bool isLoading = false;
   bool eye = true;

@@ -37,6 +37,7 @@ class _TotalusersState extends State<Totalusers> {
                 provider.userslist[index]["Name"],
                 style: TextStyle(color: Colors.white),
               ),
+              subtitle: Text( provider.userslist[index]["uid"]),
             ),
           );
         },

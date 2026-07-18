@@ -46,13 +46,17 @@ class _AdmindashState extends State<Admindash> {
               ),
             ),
             Spacer(),
-            Card(
-              color: Colors.pink[200],
-              child: Coustomtile(
-                leading: Icons.production_quantity_limits,
-                tittle: "Product Management",
-                sub: "view,add,edit and delete products",
-                arrow: null,
+            InkWell(onTap: () {
+              
+            },
+              child: Card(
+                color: Colors.pink[200],
+                child: Coustomtile(
+                  leading: Icons.production_quantity_limits,
+                  tittle: "Product Management",
+                  sub: "view,add,edit and delete products",
+                  arrow: null,
+                ),
               ),
             ),
             SizedBox(height: 15),
