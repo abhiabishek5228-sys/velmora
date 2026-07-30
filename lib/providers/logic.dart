@@ -1,10 +1,11 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
 //admin logic
 class AdminProvider extends ChangeNotifier {
   bool isLoading = false;
   bool eye = true;
+  List<Map<String, dynamic>> ProductList = [];
   void _setLoading(bool value) {
     isLoading = value;
     notifyListeners();
@@ -36,12 +37,11 @@ class AdminProvider extends ChangeNotifier {
 
   void open() {
     eye = !eye;
-    
+
     notifyListeners();
   }
 
-
-List userslist = [
+  List userslist = [
     {
       "Name": "Alan Thomas",
       "uid": "1001",
@@ -73,7 +73,43 @@ List userslist = [
     },
   ];
 
-  
+  void addproduct({
+    required String name,
+    required String category,
+    required String stock,
+    required String description,
+    required String price,
+  }) {
+    ProductList.add({
+      "name": name,
+      "category": category,
+      "stock": stock,
+      "description": description,
+      "price": price,
+    });
+    notifyListeners();
+  }
+
+  void deleteproduct(int index) {
+    ProductList.removeAt(index);
+    notifyListeners();
+  }
+
+  void editproduct({
+    required int index,
+    required String name,
+    required String category,
+    required String stock,
+    required String description,
+    required String price,
+  }) {
+    ProductList[index] = {
+      "name": name,
+      "category": category,
+      "stock": stock,
+      "description": description,
+      "price": price,
+    };
+    notifyListeners();
+  }
 }
-
-

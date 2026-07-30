@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:velmora_apk/screens/admin/product_management.dart';
 import 'package:velmora_apk/screens/admin/totalusers.dart';
 import 'package:velmora_apk/widgets/coustomtile.dart';
 
@@ -46,9 +47,13 @@ class _AdmindashState extends State<Admindash> {
               ),
             ),
             Spacer(),
-            InkWell(onTap: () {
-              
-            },
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => ProductManagement()),
+                );
+              },
               child: Card(
                 color: Colors.pink[200],
                 child: Coustomtile(
