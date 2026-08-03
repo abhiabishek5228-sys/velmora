@@ -1,8 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 //admin logic
 class AdminProvider extends ChangeNotifier {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
   bool isLoading = false;
   bool eye = true;
   List<Map<String, dynamic>> ProductList = [];
@@ -10,7 +12,19 @@ class AdminProvider extends ChangeNotifier {
     isLoading = value;
     notifyListeners();
   }
+Stream<QuerySnapshot> getProducts() {
+  return FirebaseFirestore.instance
+      .collection("products")
+      .orderBy("createdAt", descending: true)
+      .snapshots();
+}
 
+Future<void> deleteproduct(String docId) async {
+  await FirebaseFirestore.instance
+      .collection("products")
+      .doc(docId)
+      .delete();
+}
   Future<String?> loginAdmin({
     required String emailAddress,
     required String password,
@@ -73,43 +87,40 @@ class AdminProvider extends ChangeNotifier {
     },
   ];
 
-  void addproduct({
-    required String name,
-    required String category,
-    required String stock,
-    required String description,
-    required String price,
-  }) {
-    ProductList.add({
-      "name": name,
-      "category": category,
-      "stock": stock,
-      "description": description,
-      "price": price,
-    });
-    notifyListeners();
-  }
+  Future<void> addProduct({
+  required String name,
+  required String category,
+  required String description,
+  required String price,
+  required String stock,
+}) async {
 
-  void deleteproduct(int index) {
-    ProductList.removeAt(index);
-    notifyListeners();
-  }
+  await firestore.collection("products").add({
+    "name": name,
+    "category": category,
+    "description": description,
+    "price": price,
+    "stock": stock,
+    "createdAt": Timestamp.now(),
+  });
+}
 
-  void editproduct({
-    required int index,
-    required String name,
-    required String category,
-    required String stock,
-    required String description,
-    required String price,
-  }) {
-    ProductList[index] = {
-      "name": name,
-      "category": category,
-      "stock": stock,
-      "description": description,
-      "price": price,
-    };
-    notifyListeners();
-  }
+ Future<void> editproduct({
+  required String docId,
+  required String name,
+  required String category,
+  required String stock,
+  required String description,
+  required String price, 
+}) async {
+  await firestore.collection("products").doc(docId).update({
+    "name": name,
+    "category": category,
+    "stock": stock,
+    "description": description,
+    "price": price,
+  });
+}
+
+ 
 }

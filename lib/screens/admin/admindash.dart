@@ -104,7 +104,7 @@ class _AdmindashState extends State<Admindash> {
                 arrow: null,
               ),
             ),
-            Spacer(),
+             SizedBox(height: 15),
 
             Card(
               color: Colors.pink[200],

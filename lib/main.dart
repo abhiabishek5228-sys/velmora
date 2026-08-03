@@ -1,32 +1,34 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:provider/provider.dart';
-import 'package:velmora_apk/providers/logic.dart';
-import 'package:velmora_apk/screens/admin/product_management.dart';
-import 'firebase_options.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:velmora_apk/screens/admin/admindash.dart';
 
+import 'firebase_options.dart';
+import 'providers/logic.dart';
 
-void main()async {
- WidgetsFlutterBinding.ensureInitialized();
-await Firebase.initializeApp(
-  options: DefaultFirebaseOptions.currentPlatform,
-);
-runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AdminProvider(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create:(context) => AdminProvider(),
-      child: MaterialApp(
-       
-        home: ProductManagement(),debugShowCheckedModeBanner: false,
-      ),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: const Admindash(),
     );
   }
 }
-

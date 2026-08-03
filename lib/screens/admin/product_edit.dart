@@ -3,33 +3,46 @@ import 'package:provider/provider.dart';
 import 'package:velmora_apk/providers/logic.dart';
 
 class ProductEdit extends StatefulWidget {
-  final int index;
+  final String docId;
   final Map<String, dynamic> product;
-  const ProductEdit({super.key, required this.index, required this.product});
+
+  const ProductEdit({
+    super.key,
+    required this.docId,
+    required this.product, 
+  });
 
   @override
   State<ProductEdit> createState() => _ProductEditState();
 }
 
 class _ProductEditState extends State<ProductEdit> {
-  final Formkey = GlobalKey<FormState>();
+  final formKey = GlobalKey<FormState>();
+
   late TextEditingController nameController;
   late TextEditingController categoryController;
   late TextEditingController stockController;
   late TextEditingController descriptionController;
   late TextEditingController priceController;
+
   @override
   void initState() {
     super.initState();
-    nameController = TextEditingController(text: widget.product["name"]);
-    categoryController = TextEditingController(
-      text: widget.product["category"],
-    );
-    stockController = TextEditingController(text: widget.product["stock"]);
-    descriptionController = TextEditingController(
-      text: widget.product["description"],
-    );
-    priceController = TextEditingController(text: widget.product["price"]);
+
+    nameController =
+        TextEditingController(text: widget.product["name"] ?? "");
+
+    categoryController =
+        TextEditingController(text: widget.product["category"] ?? "");
+
+    stockController =
+        TextEditingController(text: widget.product["stock"] ?? "");
+
+    descriptionController =
+        TextEditingController(text: widget.product["description"] ?? "");
+
+    priceController =
+        TextEditingController(text: widget.product["price"] ?? "");
   }
 
   @override
@@ -45,128 +58,161 @@ class _ProductEditState extends State<ProductEdit> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Edit Product"), centerTitle: true),
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
+      appBar: AppBar(
+        title: const Text("Edit Product"),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(15),
         child: Form(
-          key: Formkey,
+          key: formKey,
           child: Column(
             children: [
-              CircleAvatar(
+              const CircleAvatar(
                 radius: 45,
-                child: IconButton(
-                  onPressed: () {},
-                  icon: Icon(Icons.photo_camera_outlined),
+                child: Icon(
+                  Icons.photo_camera_outlined,
+                  size: 35,
                 ),
               ),
-              SizedBox(height: 15),
-              Text("Add picture"),
-              SizedBox(height: 15),
+
+              const SizedBox(height: 10),
+
+              const Text("Edit Product"),
+
+              const SizedBox(height: 20),
+
               TextFormField(
                 controller: nameController,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return "Please enter the product name";
+                    return "Enter Product Name";
                   }
                   return null;
                 },
                 decoration: InputDecoration(
+                  hintText: "Product Name",
+                  prefixIcon: const Icon(Icons.shopping_bag),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  hintText: "Product Name",
-                  prefixIcon: Icon(Icons.branding_watermark),
                 ),
               ),
-              SizedBox(height: 15),
+
+              const SizedBox(height: 15),
+
               TextFormField(
                 controller: categoryController,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return "Please enter the product Category";
+                    return "Enter Category";
                   }
                   return null;
                 },
                 decoration: InputDecoration(
+                  hintText: "Category",
+                  prefixIcon: const Icon(Icons.category),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  hintText: "Product Category",
-                  prefixIcon: Icon(Icons.category),
                 ),
               ),
-              SizedBox(height: 15),
+
+              const SizedBox(height: 15),
+
               TextFormField(
-                keyboardType: TextInputType.number,
                 controller: stockController,
+                keyboardType: TextInputType.number,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return "Please enter the stock availability";
+                    return "Enter Stock";
                   }
                   return null;
                 },
                 decoration: InputDecoration(
+                  hintText: "Stock",
+                  prefixIcon: const Icon(Icons.inventory),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  hintText: "Stock Availability",
-                  prefixIcon: Icon(Icons.align_vertical_bottom_outlined),
                 ),
               ),
-              SizedBox(height: 15),
+
+              const SizedBox(height: 15),
+
               TextFormField(
                 controller: descriptionController,
+                maxLines: 3,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return "Please enter the product description";
+                    return "Enter Description";
                   }
                   return null;
                 },
                 decoration: InputDecoration(
+                  hintText: "Description",
+                  prefixIcon: const Icon(Icons.description),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  hintText: "Product Discription",
-                  prefixIcon: Icon(Icons.pageview_rounded),
                 ),
               ),
-              SizedBox(height: 15),
+
+              const SizedBox(height: 15),
+
               TextFormField(
-                keyboardType: TextInputType.number,
                 controller: priceController,
+                keyboardType: TextInputType.number,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return "Please enter the product price";
+                    return "Enter Price";
                   }
                   return null;
                 },
                 decoration: InputDecoration(
+                  hintText: "Price",
+                  prefixIcon: const Icon(Icons.currency_rupee),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  hintText: "Product Price",
-                  prefixIcon: Icon(Icons.currency_rupee),
                 ),
               ),
-              SizedBox(height: 15),
-              ElevatedButton(
-                onPressed: () {
-                  if (Formkey.currentState!.validate()) {
-                    context.read<AdminProvider>().editproduct(
-                      name: nameController.text,
-                      category: categoryController.text,
-                      stock: stockController.text,
-                      description: descriptionController.text,
-                      price: priceController.text,
-                      index: widget.index,
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text("prooduct added successfully")),
-                    );
-                    Navigator.pop(context);
-                  }
-                },
-                child: Text("Edit Product"),
+
+              const SizedBox(height: 25),
+
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    if (formKey.currentState!.validate()) {
+                      context.read<AdminProvider>().editproduct(
+                            docId: widget.docId,
+                            name: nameController.text.trim(),
+                            category: categoryController.text.trim(),
+                            stock: stockController.text.trim(),
+                            description: descriptionController.text.trim(),
+                            price: priceController.text.trim(), 
+                          );
+
+                      if (!context.mounted) return;
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            "Product Updated Successfully",
+                          ),
+                        ),
+                      );
+
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: const Text(
+                    "Update Product",
+                    style: TextStyle(fontSize: 16),
+                  ),
+                ),
               ),
             ],
           ),

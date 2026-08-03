@@ -1,7 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:velmora_apk/providers/logic.dart';
 import 'package:velmora_apk/screens/admin/product_add.dart';
+import 'package:velmora_apk/screens/admin/product_detail.dart';
 import 'package:velmora_apk/screens/admin/product_edit.dart';
 
 class ProductManagement extends StatefulWidget {
@@ -14,88 +16,132 @@ class ProductManagement extends StatefulWidget {
 class _ProductManagementState extends State<ProductManagement> {
   @override
   Widget build(BuildContext context) {
-    final provide = context.watch<AdminProvider>();
+    final provider = context.read<AdminProvider>();
+
     return Scaffold(
       backgroundColor: Colors.purple[400],
       appBar: AppBar(
         backgroundColor: Colors.pink[200],
-        title: Text(
+        centerTitle: true,
+        title: const Text(
           "Product List & Info",
           style: TextStyle(color: Colors.white),
         ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: Icon(Icons.arrow_back_ios_new_rounded),
-        ),
       ),
       floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.add),
+        child: const Icon(Icons.add),
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => ProductAdd()),
+            MaterialPageRoute(builder: (_) => const ProductAdd()),
           );
         },
       ),
-      body: ListView.builder(
-        itemCount: provide.ProductList.length,
-        itemBuilder: (context, index) {
-          final product = provide.ProductList[index];
-          return Card(
-            color: Colors.pink[200],
-            child: ListTile(
-              onLongPress: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return AlertDialog(
-                      title: Text(product["name"],),
-                      content: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(product["description"]),
-                          Text(product["price"]),
-                        ],
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ProductEdit(index: index, product: product),
-                              ),
-                            );
-                          },
-                          child: Text("Edit product"),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            context.read<AdminProvider>().deleteproduct(index);
-                            Navigator.pop(context);
-                          },
-                          child: Text("Delete product"),
-                        ),
-                      ],
+      body: StreamBuilder<QuerySnapshot>(
+        stream: provider.getProducts(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return Center(child: Text(snapshot.error.toString()));
+          }
+
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return const Center(child: Text("No Products Found"));
+          }
+
+          final products = snapshot.data!.docs;
+
+          return ListView.builder(
+            itemCount: products.length,
+            itemBuilder: (context, index) {
+              final document = products[index];
+
+              final data = document.data() as Map<String, dynamic>;
+
+              final docId = document.id;
+
+              return Card(
+                color: Colors.pink[200],
+                margin: const EdgeInsets.all(8),
+                child: ListTile(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProductDetail(product: data),
+                    ),
+                  ),
+
+                  onLongPress: () {
+                    showDialog(
+                      context: context,
+                      builder: (_) {
+                        return AlertDialog(
+                          title: Text(data["name"] ?? ""),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text("Category : ${data["category"]}"),
+                              Text("Stock : ${data["stock"]}"),
+                              Text("Description : ${data["description"]}"),
+                              Text("Price : ₹${data["price"]}"),
+                            ],
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ProductEdit(
+                                      docId: docId,
+                                      product: data,
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: const Text("Edit"),
+                            ),
+                            TextButton(
+                              onPressed: () async {
+                                provider.deleteproduct(docId);
+
+                                Navigator.pop(context);
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Product Deleted"),
+                                  ),
+                                );
+                              },
+                              child: const Text("Delete"),
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
-                );
-              },
-              title: Text(product["name"]),
-              subtitle: Column(
-                children: [
-                  Text(product["category"]),
-                  Text(product["stock"]),
-                  Text(product["description"]),
-                ],
-              ),
-              trailing: Text(product["price"]),
-            ),
+                  title: Text(data["name"] ?? ""),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(data["category"] ?? ""),
+                      Text("Stock : ${data["stock"]}"),
+                      Text(data["description"] ?? ""),
+                    ],
+                  ),
+                  trailing: Text(
+                    "₹${data["price"]}",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

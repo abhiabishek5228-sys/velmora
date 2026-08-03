@@ -129,7 +129,7 @@ class _ProductAddState extends State<ProductAdd> {
               ElevatedButton(
                 onPressed: () {
                   if (form.currentState!.validate()) {
-                    context.read<AdminProvider>().addproduct(
+                    context.read<AdminProvider>().addProduct(
                       name: nameController.text,
                       category: categoryController.text,
                       stock: stockController.text,
