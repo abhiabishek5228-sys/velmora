@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:velmora_apk/screens/admin/categorymanagement.dart';
 import 'package:velmora_apk/screens/admin/product_management.dart';
 import 'package:velmora_apk/screens/admin/totalusers.dart';
 import 'package:velmora_apk/widgets/coustomtile.dart';
@@ -15,8 +16,8 @@ class _AdmindashState extends State<Admindash> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.pink[200],
-      appBar: AppBar(
-        title: Text("Admin Dashboard"),
+      appBar: AppBar(backgroundColor: Colors.pinkAccent,
+        title: Text("Admin Dashboard",style: TextStyle(color: Colors.white),),
         actions: [
           CircleAvatar(backgroundImage: AssetImage("assets/images/circle.png")),
         ],
@@ -65,13 +66,21 @@ class _AdmindashState extends State<Admindash> {
               ),
             ),
             SizedBox(height: 15),
-            Card(
-              color: Colors.pink[200],
-              child: Coustomtile(
-                leading: Icons.category_outlined,
-                tittle: "Category Management",
-                sub: "view,add,edit and delete category",
-                arrow: null,
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => Categorymanagement()),
+                );
+              },
+              child: Card(
+                color: Colors.pink[200],
+                child: Coustomtile(
+                  leading: Icons.category_outlined,
+                  tittle: "Category Management",
+                  sub: "view,add,edit and delete category",
+                  arrow: null,
+                ),
               ),
             ),
             SizedBox(height: 15),
@@ -104,15 +113,17 @@ class _AdmindashState extends State<Admindash> {
                 arrow: null,
               ),
             ),
-             SizedBox(height: 15),
+            Spacer(),
 
-            Card(
-              color: Colors.pink[200],
-              child: Coustomtile(
-                leading: Icons.settings,
-                tittle: "Settings",
-                sub: "Admin Setting and Logout",
-                arrow: null,
+            InkWell(
+              child: Card(
+                color: Colors.pink[200],
+                child: Coustomtile(
+                  leading: Icons.settings,
+                  tittle: "Settings",
+                  sub: "Admin Setting and Logout",
+                  arrow: null,
+                ),
               ),
             ),
           ],

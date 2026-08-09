@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:velmora_apk/screens/admin/admindash.dart';
+import 'package:velmora_apk/screens/admin/adminlogin.dart';
 
 import 'firebase_options.dart';
 import 'providers/logic.dart';
@@ -28,7 +29,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: const Admindash(),
+      home: const Adminlogin(),
     );
   }
 }
