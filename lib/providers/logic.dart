@@ -198,4 +198,7 @@ class AdminProvider extends ChangeNotifier {
       });
     }
   }
+  Future<void> logout() async {
+  await FirebaseAuth.instance.signOut();
+}
 }

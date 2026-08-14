@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:velmora_apk/providers/logic.dart';
+import 'package:velmora_apk/screens/admin/adminlogin.dart'; // Import login screen
 import 'package:velmora_apk/screens/admin/categorymanagement.dart';
 import 'package:velmora_apk/screens/admin/product_management.dart';
 import 'package:velmora_apk/screens/admin/totalusers.dart';
@@ -16,14 +19,19 @@ class _AdmindashState extends State<Admindash> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.pink[200],
-      appBar: AppBar(backgroundColor: Colors.pinkAccent,
-        title: Text("Admin Dashboard",style: TextStyle(color: Colors.white),),
+      appBar: AppBar(
+        backgroundColor: Colors.pinkAccent,
+        title: const Text(
+          "Admin Dashboard",
+          style: TextStyle(color: Colors.white),
+        ),
         actions: [
-          CircleAvatar(backgroundImage: AssetImage("assets/images/circle.png")),
+          CircleAvatar(
+            backgroundImage: AssetImage("assets/images/circle.png"),
+          ),
         ],
         centerTitle: true,
       ),
-
       drawer: Drawer(
         backgroundColor: Colors.purple[400],
         child: Column(
@@ -35,9 +43,9 @@ class _AdmindashState extends State<Admindash> {
                     backgroundImage: AssetImage("assets/images/circle.png"),
                     radius: 40,
                   ),
-                  SizedBox(height: 20),
-                  Text(
-                    "ADMIN PANAL",
+                  const SizedBox(height: 20),
+                  const Text(
+                    "ADMIN PANEL",
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -47,7 +55,7 @@ class _AdmindashState extends State<Admindash> {
                 ],
               ),
             ),
-            Spacer(),
+            const Spacer(),
             InkWell(
               onTap: () {
                 Navigator.push(
@@ -65,7 +73,7 @@ class _AdmindashState extends State<Admindash> {
                 ),
               ),
             ),
-            SizedBox(height: 15),
+            const SizedBox(height: 15),
             InkWell(
               onTap: () {
                 Navigator.push(
@@ -83,7 +91,7 @@ class _AdmindashState extends State<Admindash> {
                 ),
               ),
             ),
-            SizedBox(height: 15),
+            const SizedBox(height: 15),
             Card(
               color: Colors.pink[200],
               child: Coustomtile(
@@ -93,7 +101,7 @@ class _AdmindashState extends State<Admindash> {
                 arrow: null,
               ),
             ),
-            SizedBox(height: 15),
+            const SizedBox(height: 15),
             Card(
               color: Colors.pink[200],
               child: Coustomtile(
@@ -103,7 +111,7 @@ class _AdmindashState extends State<Admindash> {
                 arrow: null,
               ),
             ),
-            SizedBox(height: 15),
+            const SizedBox(height: 15),
             Card(
               color: Colors.pink[200],
               child: Coustomtile(
@@ -113,15 +121,16 @@ class _AdmindashState extends State<Admindash> {
                 arrow: null,
               ),
             ),
-            Spacer(),
-
+            const Spacer(),
+            //  Logout tile with dialog
             InkWell(
+              onTap: () => _showLogoutDialog(context),
               child: Card(
                 color: Colors.pink[200],
                 child: Coustomtile(
-                  leading: Icons.settings,
-                  tittle: "Settings",
-                  sub: "Admin Setting and Logout",
+                  leading: Icons.power_settings_new_outlined,
+                  tittle: "Logout",
+                  sub: "",
                   arrow: null,
                 ),
               ),
@@ -151,7 +160,7 @@ class _AdmindashState extends State<Admindash> {
                   ),
                 ),
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               InkWell(
                 onTap: () {
                   Navigator.push(
@@ -164,12 +173,12 @@ class _AdmindashState extends State<Admindash> {
                   child: Coustomtile(
                     leading: Icons.shopping_cart,
                     tittle: "Total Orders",
-                    sub: "Total Oredrs and Details",
+                    sub: "Total Orders and Details",
                     arrow: null,
                   ),
                 ),
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               Card(
                 color: Colors.purple[400],
                 child: Coustomtile(
@@ -179,18 +188,17 @@ class _AdmindashState extends State<Admindash> {
                   arrow: null,
                 ),
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               Card(
                 color: Colors.purple[400],
                 child: Coustomtile(
                   leading: Icons.contact_mail,
                   tittle: "Complaints and Informations",
-                  sub:
-                      "Total Complaints and Informations from the users and Shops",
+                  sub: "Total Complaints and Informations from the users and Shops",
                   arrow: null,
                 ),
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               Card(
                 color: Colors.purple[400],
                 child: Coustomtile(
@@ -203,6 +211,40 @@ class _AdmindashState extends State<Admindash> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  //  Logout confirmation dialog
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Logout"),
+        content: const Text("Are you sure you want to logout?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx); // close dialog
+              // Perform logout using provider
+              await context.read<AdminProvider>().logout();
+              if (!context.mounted) return;
+              // Navigate to login screen
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const Adminlogin()),
+              );
+            },
+            child: const Text(
+              "Logout",
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
       ),
     );
   }
