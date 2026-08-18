@@ -198,7 +198,197 @@ class AdminProvider extends ChangeNotifier {
       });
     }
   }
+
   Future<void> logout() async {
-  await FirebaseAuth.instance.signOut();
+    await FirebaseAuth.instance.signOut();
+  }
 }
+
+class UserProvider extends ChangeNotifier {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  User? _user;
+  User? get user => _user;
+
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  // ──────────────────────
+  // 🔐 AUTHENTICATION
+  // ──────────────────────
+
+  void _setLoading(bool value) {
+    _isLoading = value;
+    notifyListeners();
+  }
+
+  // Check if user is already logged in
+  void checkUser() {
+    _user = _auth.currentUser;
+    notifyListeners();
+  }
+
+  // Login
+  Future<String?> login({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      _setLoading(true);
+      final cred = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      _user = cred.user;
+      return null; // success
+    } on FirebaseAuthException catch (e) {
+      return _mapFirebaseError(e);
+    } catch (e) {
+      return e.toString();
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  // Register (you'll use this later)
+  Future<String?> register({
+    required String name,
+    required String email,
+    required String password,
+    required String phone,
+  }) async {
+    try {
+      _setLoading(true);
+      final cred = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      await _firestore.collection("users").doc(cred.user!.uid).set({
+        "name": name,
+        "email": email,
+        "phone": phone,
+        "createdAt": Timestamp.now(),
+      });
+      _user = cred.user;
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return _mapFirebaseError(e);
+    } catch (e) {
+      return e.toString();
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  // Logout
+  Future<void> logout() async {
+    await _auth.signOut();
+    _user = null;
+    _cart.clear();
+    notifyListeners();
+  }
+
+  String _mapFirebaseError(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'user-not-found':
+        return "No account found with this email.";
+      case 'wrong-password':
+        return "Incorrect password.";
+      case 'invalid-email':
+        return "Invalid email address.";
+      default:
+        return e.message ?? "Login failed.";
+    }
+  }
+
+  // ──────────────────────
+  // 🛒 CART (you'll use later)
+  // ──────────────────────
+
+  final List<Map<String, dynamic>> _cart = [];
+  List<Map<String, dynamic>> get cart => List.unmodifiable(_cart);
+
+  void addToCart(Map<String, dynamic> product) {
+    final index = _cart.indexWhere(
+      (item) => item['productId'] == product['id'],
+    );
+    if (index != -1) {
+      _cart[index]['quantity'] += 1;
+    } else {
+      _cart.add({
+        'productId': product['id'],
+        'name': product['name'],
+        'price': double.tryParse(product['price'].toString()) ?? 0,
+        'quantity': 1,
+      });
+    }
+    notifyListeners();
+  }
+
+  void removeFromCart(String productId) {
+    _cart.removeWhere((item) => item['productId'] == productId);
+    notifyListeners();
+  }
+
+  void updateQuantity(String productId, int newQty) {
+    final index = _cart.indexWhere((item) => item['productId'] == productId);
+    if (index != -1) {
+      if (newQty <= 0) {
+        _cart.removeAt(index);
+      } else {
+        _cart[index]['quantity'] = newQty;
+      }
+      notifyListeners();
+    }
+  }
+
+  void clearCart() {
+    _cart.clear();
+    notifyListeners();
+  }
+
+  double get cartTotal {
+    return _cart.fold(
+      0,
+      (sum, item) => sum + (item['price'] * item['quantity']),
+    );
+  }
+
+  // ──────────────────────
+  // 📦 ORDERS (you'll use later)
+  // ──────────────────────
+
+  Future<void> placeOrder() async {
+    if (_cart.isEmpty || _user == null) return;
+
+    final orderData = {
+      'userId': _user!.uid,
+      'items': _cart
+          .map(
+            (item) => {
+              'productId': item['productId'],
+              'name': item['name'],
+              'price': item['price'],
+              'quantity': item['quantity'],
+            },
+          )
+          .toList(),
+      'total': cartTotal,
+      'status': 'pending',
+      'createdAt': Timestamp.now(),
+    };
+
+    await _firestore.collection("orders").add(orderData);
+    clearCart();
+  }
+
+  Stream<QuerySnapshot> getOrders() {
+    if (_user == null) return const Stream.empty();
+    return _firestore
+        .collection("orders")
+        .where("userId", isEqualTo: _user!.uid)
+        .orderBy("createdAt", descending: true)
+        .snapshots();
+  }
 }
